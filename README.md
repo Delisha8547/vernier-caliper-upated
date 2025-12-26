@@ -1,1 +1,2 @@
-# vernier-caliper-upated
+# vernier-caliper-with-chatbot
+vernier caliper with chatbot assistance

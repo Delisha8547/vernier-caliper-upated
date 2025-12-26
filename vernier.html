@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #121212, #1f1f1f);
+            color: white;
+            overflow: hidden;
+        }
+
+        .background-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.8), #000);
+            box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2), inset 0 5px 15px rgba(255, 255, 255, 0.1);
+            filter: blur(1px);
+            z-index: -1;
+        }
+
+        .content {
+            z-index: 10;
+            text-align: center;
+            width: 800px;
+            height: 500px;
+            display: flex;
+            margin-right: 400px;
+        }
+
+        .glossy-card {
+            background: linear-gradient(145deg, #232323, #0f0f0f);
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            width: 100%;
+            height: auto;
+            text-align: center;
+            color: #fff;
+            position: relative;
+        }
+
+        .glossy-card h1 {
+            margin-top: 0;
+            font-size: 3rem;
+            color: #00eaff;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+        }
+
+        .glossy-card img {
+            border-radius: 10px;
+            width: 700px;
+        }
+
+        .glossy-card img:first-child {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 550px;
+        }
+
+        .glossy-card .object-image {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 78px;
+            height: auto;
+            opacity: 0;
+            animation: moveRock 2s ease-out forwards;
+        }
+
+        @keyframes moveRock {
+            0% {
+                top: 450px;
+                left: 123px;
+                opacity: 0;
+            }
+            100% {
+                top: 310px;
+                left: 123px;
+                opacity: 1;
+            }
+        }
+
+        .glossy-card .scale {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.5);
+            opacity: 0;
+            width: 200px;
+            height: auto;
+            animation: moveScale 2s ease-out forwards;
+            animation-delay: 3s;
+        }
+
+        @keyframes moveScale {
+            0% {
+                top: 170px;
+                left: 200px;
+                transform: translateX(-50%) scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                top: 330px;
+                transform: translateX(-50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .exit-symbol {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1rem;
+            color: white;
+            background: #ff0000;
+            padding: 5px 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .exit-symbol:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.8);
+            background: linear-gradient(135deg, #4b1309, #2b0e0c);
+        }
+
+        .popup-message {
+            position: absolute;
+            background-color: rgba(255, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            transform: scale(0);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .popup-message.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #popupMessage1 {
+            top: 380px;
+            left: 240px;
+            background-color: green;
+        }
+
+        #popupMessage2 {
+            top: 380px;
+            left: 420px;
+            background-color: blue;
+        }
+
+        .circle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: transparent;
+            opacity: 0;
+            transform: scale(0);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .circle.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #circle1 {
+            top: 386px;
+            left: 355px;
+            border: 5px solid green;
+        }
+
+        #circle2 {
+            top: 386px;
+            left: 380px;
+            border: 5px solid blue;
+        }
+
+        .refresh-button {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 1rem;
+            background: #00eaff;
+            padding: 8px 15px;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .message-refresh {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            font-size: 1rem;
+            background: #ffcc00;
+            padding: 8px 15px;
+            color: black;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .message-refresh.enabled {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .chat-container {
+      position: fixed;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background: #1f1f1f;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: #333;
+      color: #fff;
+      padding: 10px;
+      text-align: center;
+      border-bottom: 2px solid #444;
+    }
+    .chat-body {
+      height: 400px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-message {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .user-message {
+      justify-content: flex-end;
+    }
+    .bot-message {
+      justify-content: flex-start;
+    }
+    .message-content {
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 20px;
+      position: relative;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .user-message .message-content {
+      background: #007bff;
+      color: #fff;
+      border-bottom-right-radius: 0;
+    }
+    .bot-message .message-content {
+      background: #333;
+      color: #eaeaea;
+      border-bottom-left-radius: 0;
+    }
+    .typing-indicator {
+      font-style: italic;
+      color: #bbb;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #444;
+      background-color: #333;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+      background-color: #444;
+      color: #fff;
+      font-size: 16px;
+    }
+    .chat-input button {
+      padding: 10px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .chat-input button:hover {
+      background: #0056b3;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .user-message .avatar {
+      margin-right: 0;
+      margin-left: 10px;
+    }
+    .keyword-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px;
+      background: #222;
+      border-radius: 10px;
+    }
+    .keyword-box button {
+      padding: 5px 10px;
+      background: #444;
+      color: #eaeaea;
+      border: 1px solid #555;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .keyword-box button:hover {
+      background: #555;
+      color: #fff;
+    }
+    </style>
+</head>
+<body>
+    
+    <div class="chat-container">
+        <div class="chat-header">
+          <h2>Chatbot</h2>
+        </div>
+        <div class="chat-body" id="chatBody">
+          <!-- Chat messages will appear here -->
+        </div>
+        <div class="chat-input">
+          <input type="text" id="userInput" placeholder="Say Hi">
+          <button id="sendButton">Send</button>
+        </div>
+      </div>
+    
+      <script>
+        let experimentStarted = false;
+        let currentStep = 1;
+        let msrValues = [];
+        let vscValues = [];
+        let observedReadings = [];
+    
+        document.getElementById("sendButton").addEventListener("click", function() {
+          const userInput = document.getElementById("userInput").value.trim();
+          if (userInput) {
+            if (experimentStarted) {
+              handleUserInput(userInput);
+            } else {
+              sendMessage(userInput);
+            }
+            document.getElementById("userInput").value = ""; // Clear input after sending
+          }
+        });
+        
+    
+        function sendMessage(userMessage) {
+        addMessage(userMessage, "user-message", "animation.gif");
+    
+        if (userMessage.trim().toLowerCase() === "hi") {
+            showTypingIndicator();
+            setTimeout(() => {
+                removeTypingIndicator();
+                addMessage("Hi welcome! 😊 What do you want to know about?", "bot-message", "animation1.gif");
+                displayKeywords();
+            }, 1000);
+        } else {
+            showTypingIndicator();
+            setTimeout(() => {
+                removeTypingIndicator();
+                addMessage("OOPS INVALID INPUT !!! 😬", "bot-message", "animation1.gif");
+                displayKeywords();
+            }, 1000);
+        }
+    }
+    
+    
+        function addMessage(message, className, avatar) {
+          const chatBody = document.getElementById("chatBody");
+    
+          const messageDiv = document.createElement("div");
+          messageDiv.className = `chat-message ${className}`;
+    
+          const avatarImg = document.createElement("img");
+          avatarImg.src = avatar;
+          avatarImg.alt = "avatar";
+          avatarImg.className = "avatar";
+    
+          const messageContent = document.createElement("div");
+          messageContent.className = "message-content";
+    
+          if (className === "bot-message" && message.includes("<")) {
+            messageContent.innerHTML = message;
+          } else {
+            messageContent.textContent = message;
+          }
+    
+          if (className === "user-message") {
+            messageDiv.appendChild(messageContent);
+            messageDiv.appendChild(avatarImg);
+          } else {
+            messageDiv.appendChild(avatarImg);
+            messageDiv.appendChild(messageContent);
+          }
+    
+          chatBody.appendChild(messageDiv);
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }
+    
+        function showTypingIndicator() {
+          const chatBody = document.getElementById("chatBody");
+    
+          const typingDiv = document.createElement("div");
+          typingDiv.id = "typingIndicator";
+          typingDiv.className = "chat-message bot-message";
+    
+          const avatarImg = document.createElement("img");
+          avatarImg.src = "animation.gif";
+          avatarImg.alt = "avatar";
+          avatarImg.className = "avatar";
+    
+          const typingText = document.createElement("div");
+          typingText.className = "message-content typing-indicator";
+          typingText.textContent = "Typing...";
+    
+          typingDiv.appendChild(avatarImg);
+          typingDiv.appendChild(typingText);
+          chatBody.appendChild(typingDiv);
+    
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }
+    
+        function removeTypingIndicator() {
+          const typingDiv = document.getElementById("typingIndicator");
+          if (typingDiv) {
+            typingDiv.remove();
+          }
+        }
+    
+        function displayKeywords() {
+          const chatBody = document.getElementById("chatBody");
+    
+          const keywordBox = document.createElement("div");
+          keywordBox.className = "keyword-box";
+    
+          const keywords = ["HOW TO USE", "VSC", "LC", "ZE", "OBSERVED", "CORRECTED READING", "AVERAGE", "MSR"];
+    
+          if (!experimentStarted) {
+            keywords.push("TRY YOUR OWN EXPERIMENT");
+          }
+    
+          keywords.forEach(keyword => {
+            const button = document.createElement("button");
+            button.textContent = keyword;
+            button.addEventListener("click", () => handleKeywordClick(keyword));
+            keywordBox.appendChild(button);
+          });
+    
+          chatBody.appendChild(keywordBox);
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }
+    
+        function handleKeywordClick(keyword) {
+          let response = "";
+          switch (keyword) {
+            case "MSR":
+              response = "Main scale reading: The main scale reading is that to the left of the zero on the vernier scale.";
+              break;
+            case "VSC":
+              response = "Vernier scale count: The size of the smallest division on a scale.";
+              break;
+            case "OBSERVED":
+              response = "Here the observation is the addition of Main scale reading and Vernier scale count (MSR+VSC)";
+              break;
+            case "CORRECTED READING":
+              response = "Corrected reading value is same as the observed value.";
+              break;
+            case "AVERAGE":
+              response = "Average = Sum of Measurements / Number of Measurements.\n" +
+                "Example:\n" +
+                "Let's say you have taken the following five measurements in millimeters: 10.2, 10.4, 10.3, 10.5, and 10.3.\n" +
+                "Sum of measurements: 10.2 + 10.4 + 10.3 + 10.5 + 10.3 = 51.7\n" +
+                "Number of measurements: 5\n" +
+                "Average measurement: 51.7 / 5 = 10.34 mm\n" +
+                "So, the average measurement is 10.34 mm.";
+              break;
+            case "LC":
+              response = "The least count of a vernier scale is the smallest measurement that can be accurately read using the instrument. It is the difference between the value of one main scale division and one vernier scale division. The least count indicates the precision of the instrument and is crucial for taking accurate measurements.";
+              break;
+            case "ZE":
+              response = "Zero error in a vernier caliper occurs when the instrument does not read zero when its jaws are fully closed. This means there is a discrepancy, either positive or negative, between the zero marks of the main scale and the vernier scale. Correcting for this error is essential for accurate measurements.";
+              break;
+            case "HOW TO USE":
+              response = `
+                <h2>Steps to Use a Vernier Caliper</h2>
+                <ol>
+                  <li><strong>Familiarize Yourself with the Parts:</strong>
+                    <ul>
+                      <li><strong>Main Scale:</strong> The fixed scale marked in millimeters or inches.</li>
+                      <li><strong>Vernier Scale:</strong> The sliding scale that provides more precise measurements.</li>
+                      <li><strong>Jaws:</strong> The larger jaws measure external dimensions, and the smaller jaws measure internal dimensions.</li>
+                      <li><strong>Depth Rod:</strong> A thin rod extending from the end of the caliper, used to measure depths.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Zero the Caliper:</strong> Ensure the caliper reads zero when the jaws are fully closed. If not, note the zero error and adjust your measurements accordingly.</li>
+                  <li><strong>Measure External Dimensions:</strong>
+                    <ul>
+                      <li>Open the larger jaws slightly wider than the object.</li>
+                      <li>Place the object between the jaws and gently close them until they touch the object's surfaces.</li>
+                      <li>Read the measurement from the scales.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Measure Internal Dimensions:</strong>
+                    <ul>
+                      <li>Open the smaller jaws inside the object’s opening (like a hole or groove).</li>
+                      <li>Expand the jaws until they touch the inside surfaces.</li>
+                      <li>Read the measurement from the scales.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Measure Depth:</strong>
+                    <ul>
+                      <li>Extend the depth rod from the end of the caliper.</li>
+                      <li>Insert the rod into the hole or depth to be measured.</li>
+                      <li>Read the measurement from the scales.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Take Readings:</strong>
+                    <ul>
+                      <li><strong>Main Scale Reading:</strong> Note the reading on the main scale just before the zero of the vernier scale.</li>
+                      <li><strong>Vernier Scale Reading:</strong> Find the line on the vernier scale that aligns exactly with any line on the main scale.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Calculate the Measurement:</strong> Add the main scale reading to the vernier scale reading for the total measurement.</li>
+                </ol>
+              `;
+              break;
+            case "TRY YOUR OWN EXPERIMENT":
+              response = "Please enter the MSR (Main Scale Reading) value:";
+              experimentStarted = true;
+              currentStep = 1;
+              break;
+            default:
+              response = "INVALID INPUT";
+    
+          }
+          showTypingIndicator();
+      setTimeout(() => {
+        removeTypingIndicator();
+        addMessage(response, "bot-message", "C:/Users/LENOVO/OneDrive/Desktop/chatbot/animation1.gif");
+        if (keyword !== "TRY YOUR OWN EXPERIMENT") {
+          displayKeywords(); // Only show keywords if not "TRY YOUR OWN EXPERIMENT"
+        }
+      }, 1000);  // Adjust delay as needed
+    }
+          addMessage(response, "bot-message", "animation1.gif");
+          if (keyword === "TRY YOUR OWN EXPERIMENT") {
+            promptForMSR();
+          }
+        function handleUserInput(userInput) {
+          if (currentStep <= 4) {
+            if (msrValues.length < currentStep) {
+              msrValues.push(parseFloat(userInput));
+              addMessage(`MSR value recorded: ${userInput}`, "bot-message", "animation1.gif");
+              promptForVSC();
+            } else if (vscValues.length < currentStep) {
+              vscValues.push(parseFloat(userInput));
+              addMessage(`VSC value recorded: ${userInput}`, "bot-message", "animation1.gif");
+              calculateVSR();
+            }
+          } else {
+            calculateFinalResults();
+          }
+        }
+    
+        function promptForMSR() {
+          addMessage(`Enter the MSR value for step ${currentStep}:`, "bot-message", "animation1.gif");
+        }
+    
+        function promptForVSC() {
+          addMessage(`Enter the VSC value for step ${currentStep}:`, "bot-message", "animation1.gif");
+        }
+    
+        function calculateVSR() {
+          const msr = msrValues[currentStep - 1];
+          const vsc = vscValues[currentStep - 1];
+          const vsr = msr + vsc; // Simplified calculation
+          observedReadings.push(vsr);
+          currentStep++;
+          addMessage(`VSR for step ${currentStep - 1}: ${vsr}`, "bot-message", "animation1.gif");
+          promptForMSR();
+        }
+        
+    
+        function calculateFinalResults() {
+          let total = 0;
+          observedReadings.forEach(val => total += val);
+          const average = total / observedReadings.length;
+    
+          let resultText = "<h3>Experiment Results</h3><table style='width: 100%; border-collapse: collapse;'><tr><th>Step</th><th>Observed Reading</th></tr>";
+          observedReadings.forEach((value, index) => {
+            resultText += `<tr><td>Step ${index + 1}</td><td>${value}</td></tr>`;
+          });
+          resultText += `<tr><td>Average</td><td>${average}</td></tr></table>`;
+    
+          addMessage(resultText, "bot-message", "animation1.gif");
+          experimentStarted = false;
+        }
+    </script>
+    
+    <div class="background-container"></div>
+    <div class="content">
+        <div class="glossy-card">
+            <h1>Vernier Caliper</h1>
+            <img src="ver-removebg-preview.png" alt="Simulator Image">
+            <img src="rock-removebg-preview.png" alt="Object" class="object-image">
+            <img src="scale.jpg" alt="scale" class="scale">
+            <a href="index.html" class="exit-symbol">X</a>
+            <div class="popup-message" id="popupMessage1">MSR = 2.1</div>
+            <div class="popup-message" id="popupMessage2">VSC = 5</div>
+
+
+            
+            <div class="circle" id="circle1"></div>
+            <div class="circle" id="circle2"></div>
+
+            <a href="javascript:void(0);" class="refresh-button">Next Object</a>
+            <a href="javascript:void(0);" class="message-refresh">&#x21bb;</a>
+        </div>
+    </div>
+    
+
+    <script>
+       
+    const popup1 = document.getElementById('popupMessage1');
+    const popup2 = document.getElementById('popupMessage2');
+    const circle1 = document.getElementById('circle1');
+    const circle2 = document.getElementById('circle2');
+    const scaleImage = document.querySelector('.scale');
+    const refreshButton = document.querySelector('.refresh-button');
+    const messageRefresh = document.querySelector('.message-refresh');
+    const simulatorImage = document.getElementById('simulatorImage');
+
+     function changeImage() {
+            // Change the image source to 'u1.png'
+            simulatorImage.src = 'u1.png';
+        }
+
+    let imageIndex = 0; // Track the current image
+    const images = [
+        'rock-removebg-preview.png',
+        'tri-removebg-preview.png',
+        'squ-removebg-preview.png',
+        
+
+    ];
+
+    const scaleImages = [
+        'scale.jpg',
+        'v2img.jpg',
+        'v4img.jpg'
+    ];
+
+    const objectImage = document.querySelector('.object-image');
+    
+
+    function showPopupsAndCircles() {
+        if (imageIndex === 0) { // Only show popups and circles for the first image (rock)
+            popup1.classList.add('show');
+            circle1.classList.add('show');
+
+            setTimeout(() => {
+                popup2.classList.add('show');
+                circle2.classList.add('show');
+
+                setTimeout(() => {
+                    messageRefresh.classList.add('enabled');
+                }, 1000); // Enable refresh message button after 1 second
+            }, 1000); // Show second popup and circle after 2 seconds
+        }
+    }
+
+    // Trigger popups and circles after scale animation ends
+    scaleImage.addEventListener('animationend', showPopupsAndCircles);
+
+    // Function to change the image
+    function changeImage() {
+        if (!refreshButton.disabled) {
+            // Clear previous popups and circles
+            popup1.classList.remove('show');
+            popup2.classList.remove('show');
+            circle1.classList.remove('show');
+            circle2.classList.remove('show');
+            messageRefresh.classList.remove('enabled');
+
+            // Increment the image index
+            imageIndex = (imageIndex + 1) % images.length;
+
+            // Update the object image and scale image
+            objectImage.src = images[imageIndex];
+            scaleImage.src = scaleImages[imageIndex];
+
+            if (imageIndex === 0) { // Only show popups and circles for the first image (rock)
+                popup1.classList.add('show');
+                circle1.classList.add('show');
+
+                setTimeout(() => {
+                    popup2.classList.add('show');
+                    circle2.classList.add('show');
+
+                    setTimeout(() => {
+                        messageRefresh.classList.add('enabled');
+                    }, 1000); // Enable refresh message button after 1 second
+                }, 1000); // Show second popup and circle after 2 seconds
+            }
+        }
+    }
+
+    // Event listener for the refresh button
+    refreshButton.addEventListener('click', changeImage);
+
+    // Disable the refresh button initially
+    refreshButton.disabled = true;
+    refreshButton.style.opacity = 0.5;
+
+    // Enable the refresh button after circle2 transition (only for the first image)
+    circle2.addEventListener('transitionend', () => {
+        if (imageIndex === 0) {
+            setTimeout(() => {
+                refreshButton.disabled = false;
+                refreshButton.style.opacity = 1;
+            }, 1000);
+        }
+    });
+
+    // Handle refresh message click
+    messageRefresh.addEventListener('click', () => {
+        if (messageRefresh.classList.contains('enabled')) {
+            popup2.textContent = `VSC = ${Math.random().toFixed(2)}`;
+        }
+    });
+    
+
+
+    </script>
+    
+</body>
+
+
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator</title>
+    <style>
+      body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white; /* Change text color to white */
+    overflow: hidden;
+
+    background: linear-gradient(135deg, #000000 30%, #87CEEB 100%);
+    background-attachment: fixed;
+}
+
+
+
+        
+
+        .content {
+            z-index: 10;
+            text-align: center;
+            width: 800px;
+            height: 500px;
+            display: flex;
+            margin-right: 400px;
+        }
+
+        .glossy-card {
+            background: linear-gradient(145deg, #232323, #0f0f0f);
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            width: 100%;
+            height: auto;
+            text-align: center;
+            color: #fff;
+            position: relative;
+        }
+
+        .glossy-card img {
+            margin-top: 20px;
+            border-radius: 10px;
+            margin-left: 10px;
+            width: 750px;
+        }
+        .glossy-card h1 {
+            margin-top: 0;
+            font-size: 3rem;
+            color: #00eaff;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+
+        }
+
+        .badge {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #0625ea;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+        }
+
+        .badge#badge1 { top: 160px; right: 670px; }
+        .badge#badge2 { top: 360px; right: 640px; }
+        .badge#badge3 { top: 240px; right: 40px; }
+        .badge#badge4 { top: 220px; right: 270px; }
+        .badge#badge5 { top: 300px; right: 430px; }
+        .badge#badge6 { top: 180px; right: 530px; }
+        .badge#badge7 { top: 280px; right: 530px; }
+
+
+        .popup {
+            position: absolute;
+            background: #ff0000;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 100;
+        }
+
+        .popup#popup1 { top: 100px; right: 610px; }
+        .popup#popup2 { top: 310px; right: 550px; }
+        .popup#popup3 { top: 180px; right: 40px; }
+        .popup#popup4 { top: 160px; right: 220px; }
+        .popup#popup5 { top: 350px; right: 360px; }
+        .popup#popup6 { top: 120px; right: 470px; }
+        .popup#popup7 { top: 320px; right: 490px; }
+
+
+
+        .button-container {
+            margin-top: -60px;
+            margin-left: 500px;
+        }
+
+        .insert-button {
+            background: #219714;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            transition: background 0.3s;
+        }
+
+        .insert-button:hover {
+            background: #043113;
+        }
+     /* For the background container */
+.background-container {
+    position: fixed; /* Change this from absolute to fixed */
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.8), #000);
+    box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2), inset 0 5px 15px rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    filter: blur(1px);
+    z-index: -1;
+}
+
+/* Chat container (already fixed) */
+.chat-container {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid #444;
+    border-radius: 10px;
+    background: #1f1f1f;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    z-index: 10; /* Make sure it stays above other content */
+}
+    .chat-header {
+      background: #333;
+      color: #fff;
+      padding: 10px;
+      text-align: center;
+      border-bottom: 2px solid #444;
+    }
+    .chat-body {
+      height: 400px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-message {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .user-message {
+      justify-content: flex-end;
+    }
+    .bot-message {
+      justify-content: flex-start;
+    }
+    .message-content {
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 20px;
+      position: relative;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .user-message .message-content {
+      background: #007bff;
+      color: #fff;
+      border-bottom-right-radius: 0;
+    }
+    .bot-message .message-content {
+      background: #333;
+      color: #eaeaea;
+      border-bottom-left-radius: 0;
+    }
+    .typing-indicator {
+      font-style: italic;
+      color: #bbb;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #444;
+      background-color: #333;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+      background-color: #444;
+      color: #fff;
+      font-size: 16px;
+    }
+    .chat-input button {
+      padding: 10px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .chat-input button:hover {
+      background: #0056b3;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .user-message .avatar {
+      margin-right: 0;
+      margin-left: 10px;
+    }
+    .keyword-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px;
+      background: #222;
+      border-radius: 10px;
+    }
+    .keyword-box button {
+      padding: 5px 10px;
+      background: #444;
+      color: #eaeaea;
+      border: 1px solid #555;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .keyword-box button:hover {
+      background: #555;
+      color: #fff;
+    }
+    .calculator-emoji {
+            font-size: 50px;
+            cursor: pointer;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .calculator-container {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            width: 260px;
+            z-index: 10;
+        }
+
+        .calculator-container input {
+            width: 100%;
+            height: 40px;
+            text-align: right;
+            font-size: 24px;
+            border: none;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #222;
+            color: white;
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calculator-buttons button {
+            font-size: 20px;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #444;
+            color: white;
+            cursor: pointer;
+        }
+
+        .calculator-buttons button:hover {
+            background-color: #555;
+        }
+
+        .calculator-buttons button:active {
+            background-color: #666;
+        }
+
+        .calculator-buttons button.wide {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-container"></div>
+    <div class="content">
+        <div class="glossy-card">
+            <h1>Vernier Caliper</h1>
+            <div class="badge" id="badge1">1</div>
+            <div class="popup" id="popup1">Internal Jaws</div>
+            <div class="badge" id="badge2">2</div>
+            <div class="popup" id="popup2">External Jaws</div>
+            <div class="badge" id="badge3">3</div>
+            <div class="popup" id="popup3">Depth Rod</div>
+            <div class="badge" id="badge4">4</div>
+            <div class="popup" id="popup4">Main Scale</div>
+            <div class="badge" id="badge5">5</div>
+            <div class="popup" id="popup5">Thumb Screw</div>
+            <div class="badge" id="badge6">6</div>
+            <div class="popup" id="popup6">Lock Screw</div>
+            <div class="badge" id="badge7">7</div>
+            <div class="popup" id="popup7">Vernier scale</div>
+            
+            <img src="ver-removebg-preview.png" alt="Simulator Image">
+
+
+            <div class="button-container">
+                <button class="insert-button" onclick="redirectToIndex()">Insert Object</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Function to toggle popup display
+        function togglePopup(badgeId, popupId) {
+            const badge = document.getElementById(badgeId);
+            const popup = document.getElementById(popupId);
+
+            badge.addEventListener('click', () => {
+                popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!badge.contains(e.target) && !popup.contains(e.target)) {
+                    popup.style.display = 'none';
+                }
+            });
+        }
+
+        // Add event listeners for all badges and popups
+        togglePopup('badge1', 'popup1');
+        togglePopup('badge2', 'popup2');
+        togglePopup('badge3', 'popup3');
+        togglePopup('badge4', 'popup4');
+        togglePopup('badge5', 'popup5');
+        togglePopup('badge6', 'popup6');
+        togglePopup('badge7', 'popup7');
+
+         function redirectToIndex() {
+            window.location.href = "vernier.html";
+        }
+
+        // Redirect to index.html when the image is clicked
+        const simulatorImage = document.getElementById("simulatorImage");
+        simulatorImage.addEventListener("click", redirectToIndex);
+    </script>
+</body>
+</html>
+<style>
+   
+  
+    .screen {
+      width: 100%;
+      height: 50px;
+      margin-bottom: 10px;
+      text-align: right;
+      font-size: 20px;
+      padding: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-left: -5px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .buttons button {
+      font-size: 18px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #f0f0f0;
+      cursor: pointer;
+    }
+
+    .buttons button:hover {
+      background: #d0d0d0;
+    }
+   
+  </style>
+</head>
+<body>
+  
+<div class="chat-container">
+  <div class="chat-header">
+    <h2>Chatbot</h2>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <!-- Chat messages will appear here -->
+  </div>
+  <div class="chat-input">
+    <input type="text" id="userInput" placeholder="Say Hi">
+    <button id="sendButton">Send</button>
+  </div>
+</div>
+
+<script>
+  let experimentStarted = false;
+  let currentStep = 1;
+  let msrValues = [];
+  let vscValues = [];
+  let observedReadings = [];
+
+  document.getElementById("sendButton").addEventListener("click", function() {
+    const userInput = document.getElementById("userInput").value.trim();
+    if (userInput) {
+      if (experimentStarted) {
+        handleUserInput(userInput);
+      } else {
+        sendMessage(userInput);
+      }
+      document.getElementById("userInput").value = ""; // Clear input after sending
+    }
+  });
+  
+
+  function sendMessage(userMessage) {
+  addMessage(userMessage, "user-message", "animation.gif");
+
+  if (userMessage.trim().toLowerCase() === "hi") {
+      showTypingIndicator();
+      setTimeout(() => {
+          removeTypingIndicator();
+          addMessage("Hi welcome! 😊 What do you want to know about?", "bot-message", "animation1.gif");
+          displayKeywords();
+      }, 1000);
+
+      
+    
+    
+  } else {
+      showTypingIndicator();
+      setTimeout(() => {
+          removeTypingIndicator();
+          addMessage("OOPS INVALID INPUT !!! 😬 Choose any of the following", "bot-message", "animation1.gif");
+          displayKeywords();
+      }, 1000);
+  }
+}
+
+
+  function addMessage(message, className, avatar) {
+    const chatBody = document.getElementById("chatBody");
+
+    const messageDiv = document.createElement("div");
+    messageDiv.className = `chat-message ${className}`;
+
+    const avatarImg = document.createElement("img");
+    avatarImg.src = avatar;
+    avatarImg.alt = "avatar";
+    avatarImg.className = "avatar";
+
+    const messageContent = document.createElement("div");
+    messageContent.className = "message-content";
+
+    if (className === "bot-message" && message.includes("<")) {
+      messageContent.innerHTML = message;
+    } else {
+      messageContent.textContent = message;
+    }
+
+    if (className === "user-message") {
+      messageDiv.appendChild(messageContent);
+      messageDiv.appendChild(avatarImg);
+    } else {
+      messageDiv.appendChild(avatarImg);
+      messageDiv.appendChild(messageContent);
+    }
+
+    chatBody.appendChild(messageDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function showTypingIndicator() {
+    const chatBody = document.getElementById("chatBody");
+
+    const typingDiv = document.createElement("div");
+    typingDiv.id = "typingIndicator";
+    typingDiv.className = "chat-message bot-message";
+
+    const avatarImg = document.createElement("img");
+    avatarImg.src = "animation1.gif";
+    avatarImg.alt = "avatar";
+    avatarImg.className = "avatar";
+
+    const typingText = document.createElement("div");
+    typingText.className = "message-content typing-indicator";
+    typingText.textContent = "Typing...";
+
+    typingDiv.appendChild(avatarImg);
+    typingDiv.appendChild(typingText);
+    chatBody.appendChild(typingDiv);
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function removeTypingIndicator() {
+    const typingDiv = document.getElementById("typingIndicator");
+    if (typingDiv) {
+      typingDiv.remove();
+    }
+  }
+
+  function displayKeywords() {
+    const chatBody = document.getElementById("chatBody");
+
+    const keywordBox = document.createElement("div");
+    keywordBox.className = "keyword-box";
+
+    const keywords = ["HOW TO USE", "VSC", "LC", "ZE", "OBSERVED", "CORRECTED READING", "AVERAGE", "MSR"];
+
+    if (!experimentStarted) {
+      keywords.push("TRY YOUR OWN EXPERIMENT");
+    }
+
+    keywords.forEach(keyword => {
+      const button = document.createElement("button");
+      button.textContent = keyword;
+      button.addEventListener("click", () => handleKeywordClick(keyword));
+      keywordBox.appendChild(button);
+    });
+
+    chatBody.appendChild(keywordBox);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function handleKeywordClick(keyword) {
+    let response = "";
+    switch (keyword) {
+      case "MSR":
+        response = "Main scale reading: The main scale reading is that to the left of the zero on the vernier scale.";
+        break;
+      case "VSC":
+        response = "Vernier scale count: The size of the smallest division on a scale.";
+        break;
+      case "OBSERVED":
+        response = "Here the observation is the addition of Main scale reading and Vernier scale count (MSR+VSC)";
+        break;
+      case "CORRECTED READING":
+        response = "Corrected reading value is same as the observed value.";
+        break;
+      case "AVERAGE":
+        response = "Average = Sum of Measurements / Number of Measurements.\n" +
+          "Example:\n" +
+          "Let's say you have taken the following five measurements in millimeters: 10.2, 10.4, 10.3, 10.5, and 10.3.\n" +
+          "Sum of measurements: 10.2 + 10.4 + 10.3 + 10.5 + 10.3 = 51.7\n" +
+          "Number of measurements: 5\n" +
+          "Average measurement: 51.7 / 5 = 10.34 mm\n" +
+          "So, the average measurement is 10.34 mm.";
+        break;
+      case "LC":
+        response = "The least count of a vernier scale is the smallest measurement that can be accurately read using the instrument. It is the difference between the value of one main scale division and one vernier scale division. The least count indicates the precision of the instrument and is crucial for taking accurate measurements.";
+        break;
+      case "ZE":
+        response = "Zero error in a vernier caliper occurs when the instrument does not read zero when its jaws are fully closed. This means there is a discrepancy, either positive or negative, between the zero marks of the main scale and the vernier scale. Correcting for this error is essential for accurate measurements.";
+        break;
+      case "HOW TO USE":
+        response = `
+          <h2>Steps to Use a Vernier Caliper</h2>
+          <ol>
+            <li><strong>Familiarize Yourself with the Parts:</strong>
+              <ul>
+                <li><strong>Main Scale:</strong> The fixed scale marked in millimeters or inches.</li>
+                <li><strong>Vernier Scale:</strong> The sliding scale that provides more precise measurements.</li>
+                <li><strong>Jaws:</strong> The larger jaws measure external dimensions, and the smaller jaws measure internal dimensions.</li>
+                <li><strong>Depth Rod:</strong> A thin rod extending from the end of the caliper, used to measure depths.</li>
+              </ul>
+            </li>
+            <li><strong>Zero the Caliper:</strong> Ensure the caliper reads zero when the jaws are fully closed. If not, note the zero error and adjust your measurements accordingly.</li>
+            <li><strong>Measure External Dimensions:</strong>
+              <ul>
+                <li>Open the larger jaws slightly wider than the object.</li>
+                <li>Place the object between the jaws and gently close them until they touch the object's surfaces.</li>
+                <li>Read the measurement from the scales.</li>
+              </ul>
+            </li>
+            <li><strong>Measure Internal Dimensions:</strong>
+              <ul>
+                <li>Open the smaller jaws inside the object’s opening (like a hole or groove).</li>
+                <li>Expand the jaws until they touch the inside surfaces.</li>
+                <li>Read the measurement from the scales.</li>
+              </ul>
+            </li>
+            <li><strong>Measure Depth:</strong>
+              <ul>
+                <li>Extend the depth rod from the end of the caliper.</li>
+                <li>Insert the rod into the hole or depth to be measured.</li>
+                <li>Read the measurement from the scales.</li>
+              </ul>
+            </li>
+            <li><strong>Take Readings:</strong>
+              <ul>
+                <li><strong>Main Scale Reading:</strong> Note the reading on the main scale just before the zero of the vernier scale.</li>
+                <li><strong>Vernier Scale Reading:</strong> Find the line on the vernier scale that aligns exactly with any line on the main scale.</li>
+              </ul>
+            </li>
+            <li><strong>Calculate the Measurement:</strong> Add the main scale reading to the vernier scale reading for the total measurement.</li>
+          </ol>
+        `;
+        break;
+      case "TRY YOUR OWN EXPERIMENT":
+        response = "Please enter the MSR (Main Scale Reading) value:";
+        experimentStarted = true;
+        currentStep = 1;
+        break;
+      default:
+        response = "INVALID INPUT";
+
+    }
+    showTypingIndicator();
+setTimeout(() => {
+  removeTypingIndicator();
+  addMessage(response, "bot-message", "animation1.gif");
+  if (keyword !== "TRY YOUR OWN EXPERIMENT") {
+    displayKeywords(); // Only show keywords if not "TRY YOUR OWN EXPERIMENT"
+  }
+}, 1000);  // Adjust delay as needed
+}
+    addMessage(response, "bot-message", "animation1.gif");
+    if (keyword === "TRY YOUR OWN EXPERIMENT") {
+      promptForMSR();
+    }
+  function handleUserInput(userInput) {
+    if (currentStep <= 4) {
+      if (msrValues.length < currentStep) {
+        msrValues.push(parseFloat(userInput));
+        addMessage(`MSR value recorded: ${userInput}`, "bot-message", "animation1.gif");
+        promptForVSC();
+      } else if (vscValues.length < currentStep) {
+        vscValues.push(parseFloat(userInput));
+        addMessage(`VSC value recorded: ${userInput}`, "bot-message", "animation1.gif");
+        calculateVSR();
+      }
+    } else {
+      calculateFinalResults();
+    }
+  }
+
+  function promptForMSR() {
+    addMessage(`Enter the MSR value for step ${currentStep}:`, "bot-message", "animation1.gif");
+  }
+
+  function promptForVSC() {
+    addMessage(`Enter the VSC value for step ${currentStep}:`, "bot-message", "animation1.gif");
+  }
+
+  function calculateVSR() {
+    const msr = msrValues[currentStep - 1];
+    const vsc = vscValues[currentStep - 1];
+    const vsr = msr + vsc; // Simplified calculation
+    observedReadings.push(vsr);
+    currentStep++;
+    addMessage(`VSR for step ${currentStep - 1}: ${vsr}`, "bot-message", "animation1.gif");
+    promptForMSR();
+  }
+  
+
+  function calculateFinalResults() {
+    let total = 0;
+    observedReadings.forEach(val => total += val);
+    const average = total / observedReadings.length;
+
+    let resultText = "<h3>Experiment Results</h3><table style='width: 100%; border-collapse: collapse;'><tr><th>Step</th><th>Observed Reading</th></tr>";
+    observedReadings.forEach((value, index) => {
+      resultText += `<tr><td>Step ${index + 1}</td><td>${value}</td></tr>`;
+    });
+    resultText += `<tr><td>Average</td><td>${average}</td></tr></table>`;
+
+    addMessage(resultText, "bot-message", "animation1.gif");
+    experimentStarted = false;
+  }
+
+
+  
+  </script>
+
+</body>
+</html>
